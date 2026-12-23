@@ -26,6 +26,11 @@ sys.dont_write_bytecode = True
 # 添加模块路径
 sys.path.append(str(Path(__file__).parent))
 
+from modules.python_env import switch_to_venv
+
+if __name__ == "__main__":
+    switch_to_venv()  # 库装在 .venv 里的换过去跑，要赶在导入第三方库之前
+
 from config import (
     BACKLINKS_CONFIG, CHECK_CONFIG, DEFAULT_LIBRARY_FILES, GOOGLE_CONFIG, HANDOFF_SECONDS, MINING_CAP, USER_CONFIG_FILE,
 )
@@ -593,7 +598,7 @@ def run_default_report():
 
 def main():
     # 输入输出一律 UTF-8（输入带不带 BOM 都行）：Windows 默认按本机编码（中文系统是 GBK）读写管道，
-    # AI 平台按 UTF-8 读就是乱码，中文路径也会读错；Mac 本来就是 UTF-8。输出里编不了的字符用?代替，避免中途报错
+    # AI 平台按 UTF-8 读就是乱码，中文路径也会读错；Mac、Linux 本来就是 UTF-8。输出里编不了的字符用?代替，避免中途报错
     sys.stdin.reconfigure(encoding='utf-8-sig')
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')

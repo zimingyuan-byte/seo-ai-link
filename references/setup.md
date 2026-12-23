@@ -9,9 +9,11 @@
 - **Python 没有或版本太老**（要 3.9 或更新）：告诉用户要装 Python。
   - Windows：`winget install Python.Python.3.13`，用户同意后 AI 代跑。winget 下载失败（国内没 VPN 常见）就从国内镜像 `https://registry.npmmirror.com/-/binary/python/` 进最新的 3.13.x 文件夹下载 `python-3.13.x-amd64.exe`，AI 代跑 `.\python-3.13.x-amd64.exe /quiet PrependPath=1` 静默装。
   - Mac：到 python.org 下载 macOS 安装包（.pkg），用户自己双击装（要输电脑密码，AI 代跑不了）。python.org 打不开就从上面那个镜像的同一个文件夹下载 `python-3.13.x-macos11.pkg`。
+  - Linux：用系统包管理器装（Debian/Ubuntu 跑 `sudo apt install -y python3 python3-pip python3-venv`，Fedora 跑 `sudo dnf install -y python3 python3-pip`），用户同意后 AI 代跑。
 - **库装不上**：官方源和国内镜像都试过才会报，把打印的 pip 报错给用户看，商量怎么装。
-- **Node.js 没装或太老**：按打印的那一种装法装（Windows `winget install OpenJS.NodeJS.LTS` 用户同意后 AI 代跑；Mac 用户自己装 nodejs.org 的 .pkg；官方源下载失败就按打印的国内镜像地址下载安装包），装完重开 AI 平台再查。只有 Playwright MCP 要用它，豆包电脑版跳过（见「浏览器工具」）。
-- **Chrome 没装**：按打印的装法装（Windows `winget install Google.Chrome` 用户同意后 AI 代跑；Mac 用户自己从 google.cn/chrome 下载 .dmg 装，国内不用翻墙）。只有 Playwright MCP 要用它（用电脑上的 Chrome 开一个单独的档案，不另下浏览器），豆包电脑版跳过（见「浏览器工具」）。
+- **建不了虚拟环境**：多数 Linux 不让往系统自带的 Python 里装库，脚本会自动在 SKILL 目录建 `.venv` 装进去，之后命令照旧用原来的 Python 跑，程序自己换过去。Debian/Ubuntu 报建不了多半是缺 python3-venv，跑 `sudo apt install -y python3-venv`，用户同意后 AI 代跑，装完重跑开工检查。不要用 `--break-system-packages` 硬装。
+- **Node.js 没装或太老**：按打印的那一种装法装（Windows `winget install OpenJS.NodeJS.LTS` 用户同意后 AI 代跑；Mac 用户自己装 nodejs.org 的 .pkg；Linux 用系统包管理器装，用户同意后 AI 代跑；官方源下载失败就按打印的国内镜像地址下载安装包），装完重开 AI 平台再查。只有 Playwright MCP 要用它，豆包电脑版跳过（见「浏览器工具」）。
+- **Chrome 没装**：按打印的装法装（Windows `winget install Google.Chrome` 用户同意后 AI 代跑；Mac 用户自己从 google.cn/chrome 下载 .dmg 装，国内不用翻墙；Linux 按打印的地址下载安装包再用 apt / dnf 装，系统自带的软件源里没有 Chrome，不能直接 `apt install google-chrome-stable`，用户同意后 AI 代跑）。只有 Playwright MCP 要用它（用电脑上的 Chrome 开一个单独的档案，不另下浏览器），豆包电脑版跳过（见「浏览器工具」）。
 - **联网连不上**：全都连不上多半是 AI 平台没给命令联网的权限（沙箱），请用户在平台设置里打开；官方源连不上、国内镜像通的，脚本已打印后面用哪个镜像，照着做；只有 DataForSEO 连不上只影响菜单 1；谷歌连不上只影响备选挖法（google.md），标的是「提醒」不是「要处理」。
 - **用户目录写不进去**：请用户在平台设置里允许 AI 读写这个文件夹。
 
@@ -46,7 +48,7 @@ Playwright MCP 是微软出的浏览器 MCP，SKILL.md 开头列的平台都能�
 
 1. **装依赖**：照「装软件」处理，直到开工检查没有标「要处理」的（「还没设置用户目录」这条提醒留到「建用户目录」处理）。
 2. **备好浏览器工具**：照「浏览器工具」按平台选好、装好，再照它的「试一次能不能用」试一次。
-3. **打开 SKILL 自带的外链报告**：用用户自己的默认浏览器打开 SKILL 目录的 `assets/report/外链报告.html`（Windows 在 PowerShell 跑 `Start-Process "<文件完整路径>"`，Mac 跑 `open "<文件完整路径>"`）。里面只有 CCG 外链库，不用用户目录。平台打不开本机文件的，告诉用户双击这个文件看。
+3. **打开 SKILL 自带的外链报告**：用用户自己的默认浏览器打开 SKILL 目录的 `assets/report/外链报告.html`（Windows 在 PowerShell 跑 `Start-Process "<文件完整路径>"`，Mac 跑 `open "<文件完整路径>"`，Linux 跑 `xdg-open "<文件完整路径>"`）。里面只有 CCG 外链库，不用用户目录。平台打不开本机文件的，告诉用户双击这个文件看。
 4. **基础说明**：照下面给用户讲一遍，最后一行问用户目录放哪。
 
 结束边界：开工检查没有标「要处理」的；浏览器工具打开过 example.com；SKILL 自带的外链报告打开过；基础说明讲过了。讲完就停下，等用户给了文件夹路径再做「建用户目录」。
@@ -105,7 +107,7 @@ DataForSEO API：一个国外专业的SEO类的API服务商，挖竞品网站的
 
 用户接着问或选了以后：
 
-- **用 DataForSEO**：注册在 https://app.dataforseo.com/register 。登录后在 https://app.dataforseo.com/api-access 找 API login 和 API password，粘贴到开工检查打印的那个账号文件（默认 `<用户目录>/data/dataforseo.txt`）里「DataForSEO_API_login=」「DataForSEO_API_password=」的等号后面保存，不用发给 AI。AI 帮用户打开这个文件：Windows 跑 `notepad "<文件完整路径>"`，Mac 跑 `open -e "<文件完整路径>"`。
+- **用 DataForSEO**：注册在 https://app.dataforseo.com/register 。登录后在 https://app.dataforseo.com/api-access 找 API login 和 API password，粘贴到开工检查打印的那个账号文件（默认 `<用户目录>/data/dataforseo.txt`）里「DataForSEO_API_login=」「DataForSEO_API_password=」的等号后面保存，不用发给 AI。AI 帮用户打开这个文件：Windows 跑 `notepad "<文件完整路径>"`，Mac 跑 `open -e "<文件完整路径>"`，Linux 跑 `xdg-open "<文件完整路径>"`。
 - **问价格**：按 analyze.md「挖掘封顶」里的费用说：小竞品一次几美分，拉满封顶约 0.18 美元；给竞品页面网址查两次（页面、域名各一次），只给域名查一次。每次查之前都先问用户。
 - **用谷歌搜索挖**：照 google.md 做，不用填账号。
 - **用自己的工具**：照 analyze.md「换外链数据工具」改程序。

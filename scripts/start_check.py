@@ -1,10 +1,10 @@
 """
 开工检查：每次用这个 SKILL 先跑一次（不花钱、不用输入任何东西），AI 按打印的结果处理，见 SKILL.md「开工检查」
-1. 系统和 Python：只支持 Windows、Mac；Python 至少 3.9
+1. 系统和 Python：支持 Windows、Mac、Linux；Python 至少 3.9
 2. 联网：装库、查外链、打开外链网站都要能上网；平台的沙箱没开联网权限时这里会连不上。
    装库、装浏览器工具的官方源在国外，连不上就看国内镜像通不通，通了后面就用镜像（规则固定，不让 AI 挑）
 3. Python 库：requirements.txt 里缺的，用跑这个脚本的同一个 Python 自动装（pip）：官方源装不上自动换国内镜像再装一次；
-   装好后自动重跑一遍检查
+   系统不让往自带的 Python 里装库的（多数 Linux），自动装进 SKILL 目录的 .venv，见 modules/python_env.py；装好后自动重跑一遍检查
 4. Node.js 和 Chrome：浏览器工具 Playwright MCP 要 Node.js 18 或更新，并且用电脑上装的 Chrome 开一个单独的档案；
    没装只报告、不代装（装法每个系统只有一种，见 references/setup.md「装软件」）
 5. 用户目录：设置了没有、能不能写进去、DataForSEO 账号填了没有（只看填没填，不打印、不去验证）
@@ -14,7 +14,6 @@
 
 from __future__ import annotations  # 缺库时 UserSpace 没导入，类型标注不能在定义函数时就求值
 
-import importlib.util
 import json
 import os
 import platform
@@ -33,7 +32,13 @@ sys.dont_write_bytecode = True
 # 添加模块路径
 sys.path.append(str(Path(__file__).parent))
 
-from config import SKILL_DIR, USER_CONFIG_FILE  # noqa: E402  config 只用 Python 自带的库
+from config import USER_CONFIG_FILE  # noqa: E402  config、python_env 只用 Python 自带的库
+from modules.python_env import (  # noqa: E402
+    VENV_DIR, VENV_PYTHON, base_python, missing_packages, needs_venv, required_packages, switch_to_venv,
+)
+
+if __name__ == "__main__":
+    switch_to_venv()  # 要赶在导入第三方库之前
 
 try:  # 下面这些要用到第三方库：缺库时先记下，装好库后重跑本脚本（新进程才认得刚装的库）
     import requests  # noqa: E402
@@ -48,10 +53,9 @@ except ImportError as error:
     MODULE_ERROR = error
 
 MIN_PYTHON = (3, 9)  # Mac 自带的 python3 是 3.9
-SUPPORTED_SYSTEMS = {'Windows': 'Windows', 'Darwin': 'Mac'}
-REQUIREMENTS_FILE = SKILL_DIR / 'requirements.txt'
-IMPORT_NAMES = {'beautifulsoup4': 'bs4', 'python-dotenv': 'dotenv'}  # pip 包名和 import 名不一样的
+SUPPORTED_SYSTEMS = {'Windows': 'Windows', 'Darwin': 'Mac', 'Linux': 'Linux'}
 PIP_TIMEOUT = 300  # 每个源最多等 5 分钟
+VENV_TIMEOUT = 120  # 建虚拟环境最多等 2 分钟
 PIP_ERROR_LINES = 8  # 装不上时打印 pip 报错的最后几行
 PIP_MIRROR = 'https://pypi.tuna.tsinghua.edu.cn/simple'  # pip 国内镜像（清华）：官方源连不上或装不上时用
 NPM_MIRROR = 'https://registry.npmmirror.com'  # npm 国内镜像：官方源连不上时 MCP 配置里加环境变量 npm_config_registry
@@ -72,13 +76,20 @@ NOTE_ONLY = {NET_GOOGLE}  # 连不上也不算要处理的联网检查
 OFFICIAL, MIRROR = '官方源', '国内镜像'  # 联网检查的结果：用哪个源；None = 都连不上
 USER_AGENT = 'seo-ai-link-start-check'
 NODE_MIN_MAJOR = 18  # Playwright MCP 的要求
-NODE_INSTALL = {  # 每个系统只有一种装法；官方源下载失败才用镜像。winget 那条 AI 可以代跑，Mac 的安装包要用户自己双击装
+NODE_INSTALL = {  # 每个系统只有一种装法；官方源下载失败才用镜像。winget、apt/dnf 那条用户同意后 AI 可以代跑，Mac 的安装包要用户自己双击装
     'Windows': f'跑 winget install OpenJS.NodeJS.LTS；winget 下载失败就从 {NODE_MIRROR} 下载 x64 的 .msi 装',
     'Darwin': f'到 nodejs.org 下载 macOS 安装包（.pkg）装；打不开就从 {NODE_MIRROR} 下载 .pkg',
+    'Linux': f'用系统包管理器装（Debian/Ubuntu 跑 sudo apt install -y nodejs npm，Fedora 跑 sudo dnf install -y nodejs npm）；'
+             f'版本太老就从 nodejs.org 下载 Linux 二进制包，或从 {NODE_MIRROR} 下载',
 }
+CHROME_LINUX = 'https://dl.google.com/linux/direct/google-chrome-stable_current'  # 后面接 _amd64.deb 或 _x86_64.rpm
 CHROME_INSTALL = {  # Playwright MCP 默认用电脑上装的 Chrome；google.cn 的下载国内不用翻墙
     'Windows': '跑 winget install Google.Chrome',
     'Darwin': '到 google.cn/chrome 下载 .dmg 装',
+    # 系统自带的软件源里没有 google-chrome-stable，要先下载安装包（装完会自动加上谷歌的软件源，以后跟着系统更新）
+    'Linux': f'Debian/Ubuntu 下载 {CHROME_LINUX}_amd64.deb，再在下载的文件夹跑 '
+             f'sudo apt install -y ./google-chrome-stable_current_amd64.deb；'
+             f'Fedora 跑 sudo dnf install -y {CHROME_LINUX}_x86_64.rpm；下载不了就到 google.cn/chrome 下载',
 }
 PASS, TODO, NOTE = '[通过]', '[要处理]', '[提醒]'
 
@@ -97,7 +108,7 @@ def check_system(problems: List[str]) -> bool:
     if system:
         report(PASS, f"系统：{system}", problems)
     else:
-        report(TODO, f"系统：{platform.system()}，这个 SKILL 只支持 Windows、Mac 本机运行"
+        report(TODO, f"系统：{platform.system()}，这个 SKILL 只支持 Windows、Mac、Linux 本机运行"
                      f"（平台要是在云端沙箱里跑命令，就碰不到用户电脑上的文件和浏览器）", problems)
     if sys.version_info[:2] < MIN_PYTHON:
         report(TODO, f"Python {version} 太老，至少要 {MIN_PYTHON[0]}.{MIN_PYTHON[1]}（{sys.executable}）", problems)
@@ -158,26 +169,34 @@ def check_network(problems: List[str]) -> Dict[str, Optional[str]]:
     return result
 
 
-def required_packages() -> List[str]:
-    """requirements.txt 里的 pip 包名"""
-    names = []
-    for line in REQUIREMENTS_FILE.read_text(encoding='utf-8').splitlines():
-        name = re.split(r'[<>=!~\[;\s]', line.split('#')[0].strip())[0]
-        if name:
-            names.append(name)
-    return names
+def print_error_tail(title: str, result: subprocess.CompletedProcess):
+    """打印命令报错的最后几行"""
+    print(f"    {title}（最后几行）：")
+    for line in (result.stderr.strip() or result.stdout.strip()).splitlines()[-PIP_ERROR_LINES:]:
+        print(f"      {line}")
 
 
-def missing_packages(packages: List[str]) -> List[str]:
-    """这个 Python 里还没装的包"""
-    return [name for name in packages if importlib.util.find_spec(IMPORT_NAMES.get(name, name)) is None]
+def create_venv() -> bool:
+    """在 SKILL 目录建虚拟环境 .venv（有旧的就清空重建），建好返回 True；建不了打印报错，删掉建了一半的"""
+    print(f"    系统不让往自带的 Python 里装库，装进虚拟环境 {VENV_DIR}", flush=True)
+    try:
+        result = subprocess.run([base_python(), '-m', 'venv', '--clear', str(VENV_DIR)],
+                                capture_output=True, text=True, errors='replace', timeout=VENV_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        print(f"    建了 {VENV_TIMEOUT // 60} 分钟还没建好，停了")
+    else:
+        if result.returncode == 0:
+            return True
+        print_error_tail('建虚拟环境报错', result)
+    shutil.rmtree(VENV_DIR, ignore_errors=True)
+    return False
 
 
-def install_packages(packages: List[str], index_url: Optional[str]) -> bool:
-    """用跑这个脚本的同一个 Python 从一个源装库，装上返回 True；装不上打印 pip 报错的最后几行"""
+def install_packages(python: str, packages: List[str], index_url: Optional[str]) -> bool:
+    """用指定的 Python 从一个源装库，装上返回 True；装不上打印 pip 报错的最后几行"""
     source = f"国内镜像 {index_url}" if index_url else '官方源'
     print(f"    正在从{source}装：{' '.join(packages)}", flush=True)
-    command = [sys.executable, '-m', 'pip', 'install', '--disable-pip-version-check', *packages]
+    command = [python, '-m', 'pip', 'install', '--disable-pip-version-check', *packages]
     if index_url:
         command += ['-i', index_url]
     try:
@@ -187,10 +206,7 @@ def install_packages(packages: List[str], index_url: Optional[str]) -> bool:
         return False
     if result.returncode == 0:
         return True
-    lines = (result.stderr.strip() or result.stdout.strip()).splitlines()[-PIP_ERROR_LINES:]
-    print("    pip 报错（最后几行）：")
-    for line in lines:
-        print(f"      {line}")
+    print_error_tail('pip 报错', result)
     return False
 
 
@@ -204,9 +220,16 @@ def check_packages(problems: List[str], pip_source: Optional[str]) -> bool:
         report(TODO, f"Python 库装了还是找不到：{'、'.join(missing)}", problems)
         return False
     print(f"{NOTE} 缺 Python 库：{'、'.join(missing)}")
+    python = sys.executable
+    if needs_venv():
+        if not create_venv():
+            report(TODO, "建不了装 Python 库用的虚拟环境：Debian/Ubuntu 多半是缺 python3-venv，跑 sudo apt install -y python3-venv "
+                         "再重新开工检查；还不行就把上面的报错给用户看，商量怎么装", problems)
+            return False
+        python, missing = str(VENV_PYTHON), required_packages()  # 新建的虚拟环境是空的，全部装一遍
     sources = [PIP_MIRROR] if pip_source == MIRROR else [None, PIP_MIRROR]
     for index_url in sources:
-        if install_packages(missing, index_url):
+        if install_packages(python, missing, index_url):
             print("    装好了", flush=True)
             return True
     report(TODO, f"Python 库装不上：{'、'.join(missing)}（官方源和国内镜像都试过，把上面的报错给用户看，商量怎么装）", problems)
@@ -249,8 +272,11 @@ def chrome_path() -> Optional[Path]:
     if platform.system() == 'Windows':
         candidates = [Path(os.environ.get(var, '')) / 'Google' / 'Chrome' / 'Application' / 'chrome.exe'
                       for var in ('PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA') if os.environ.get(var)]
-    else:
+    elif platform.system() == 'Darwin':
         candidates = [Path('/Applications/Google Chrome.app'), Path.home() / 'Applications' / 'Google Chrome.app']
+    else:
+        candidates = [Path('/usr/bin/google-chrome'), Path('/usr/bin/google-chrome-stable'),
+                      Path('/opt/google/chrome/chrome'), Path('/snap/bin/google-chrome')]
     return next((path for path in candidates if path.exists()), None)
 
 

@@ -9,7 +9,7 @@
 
 ## 用户目录
 
-位置记在电脑用户文件夹的 `.seo-external-link.json`（Windows 是 `C:\Users\<用户名>\.seo-external-link.json`，Mac 是 `/Users/<用户名>/.seo-external-link.json`），不在 SKILL 目录里。第一层只放给用户看的报告网页和说明，中间文件都收进 `data/`。
+位置记在电脑用户文件夹的 `.seo-external-link.json`（Windows 是 `C:\Users\<用户名>\.seo-external-link.json`，Mac 是 `/Users/<用户名>/.seo-external-link.json`，Linux 是 `/home/<用户名>/.seo-external-link.json`），不在 SKILL 目录里。第一层只放给用户看的报告网页和说明，中间文件都收进 `data/`。
 
 ```
 <用户目录>/

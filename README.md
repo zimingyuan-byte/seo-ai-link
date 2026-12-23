@@ -104,19 +104,19 @@ Skill 目录只放程序、规则和 CCG 外链库；用户的数据全部存放
 
 ## 运行环境与依赖
 
-支持 Windows 和 Mac。AI 工具需要能安装 SKILL.md 格式的 Skill、能添加 MCP，例如 Claude Code、Claude 桌面版、Codex、WorkBuddy、豆包电脑版、MiniMax Code、千问办公、DeepSeek Harness
+支持 Windows、Mac 和 Linux。AI 工具需要能安装 SKILL.md 格式的 Skill、能添加 MCP，例如 Claude Code、Claude 桌面版、Codex、WorkBuddy、豆包电脑版、MiniMax Code、千问办公、DeepSeek Harness
 
-| 依赖 | 版本 | Windows | Mac |
-| --- | --- | --- | --- |
-| Python | 3.9 及以上 | 经用户同意后，AI 用 winget 安装 | 从 python.org 下载 .pkg 安装包，自行安装（需输入电脑密码） |
-| Python 库 | requests、beautifulsoup4、lxml、python-dotenv | AI 检查环境时自动安装 | AI 检查环境时自动安装 |
-| Node.js | 18 及以上 | 经用户同意后，AI 用 winget 安装 | 从 nodejs.org 下载 .pkg 安装包，自行安装 |
-| Chrome | 最新版 | 经用户同意后，AI 用 winget 安装 | 从 google.cn/chrome 下载 .dmg 安装包，自行安装 |
-| Playwright MCP | 最新版 | AI 添加到所用 AI 工具的 MCP 配置 | AI 添加到所用 AI 工具的 MCP 配置 |
+| 依赖 | 版本 | Windows | Mac | Linux |
+| --- | --- | --- | --- | --- |
+| Python | 3.9 及以上 | 经用户同意后，AI 用 winget 安装 | 从 python.org 下载 .pkg 安装包，自行安装（需输入电脑密码） | 经用户同意后，AI 用系统包管理器安装（如 `sudo apt install python3 python3-pip python3-venv`） |
+| Python 库 | requests、beautifulsoup4、lxml、python-dotenv | AI 检查环境时自动安装 | AI 检查环境时自动安装 | AI 检查环境时自动安装（系统限制时装进 Skill 目录的 `.venv`） |
+| Node.js | 18 及以上 | 经用户同意后，AI 用 winget 安装 | 从 nodejs.org 下载 .pkg 安装包，自行安装 | 经用户同意后，AI 用系统包管理器安装（如 `sudo apt install nodejs npm`） |
+| Chrome | 最新版 | 经用户同意后，AI 用 winget 安装 | 从 google.cn/chrome 下载 .dmg 安装包，自行安装 | 经用户同意后，AI 下载谷歌官方的 .deb / .rpm 安装包并安装 |
+| Playwright MCP | 最新版 | AI 添加到所用 AI 工具的 MCP 配置 | AI 添加到所用 AI 工具的 MCP 配置 | AI 添加到所用 AI 工具的 MCP 配置 |
 
 - 豆包电脑版用豆包自带的浏览器，不用装 Node.js、Chrome 和 Playwright MCP
 - 官方源连不上时，自动切换国内镜像（pip 用清华镜像，npm 用 npmmirror）
-- 习惯手动安装 Python 库的，在 Skill 目录运行 `pip install -r requirements.txt`
+- 习惯手动安装 Python 库的，在 Skill 目录运行 `pip install -r requirements.txt`（Linux 提示 externally-managed-environment 的不用手动装，交给开工检查）
 - DataForSEO 账号只在挖掘竞品外链时需要，按次计费，每次查询前 AI 会先征得用户同意。新用户注册赠送 1 美元额度，小竞品一次几美分，够查十几次。没有账号也能用：AI 改用谷歌搜索挖，结果比外链数据库少
 
 ## 模型选择

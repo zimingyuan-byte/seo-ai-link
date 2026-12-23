@@ -2,6 +2,9 @@
 __pycache__/
 *.pyc
 
+# 开工检查自动建的虚拟环境（系统不让往自带的 Python 里装库时才有）
+.venv/
+
 # 浏览器截图、临时文件、日志
 .playwright-mcp/
 *.tmp

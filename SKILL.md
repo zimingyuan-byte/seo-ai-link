@@ -8,7 +8,7 @@ license: 保留所有权利（可免费安装使用，含自己的生意和客�
 
 作者：陈朝歌chen（github.com/chenchaoge/seo-ai-link）
 
-SKILL 目录就是这个 SKILL.md 所在的文件夹，下面的命令都在这里执行。这个 SKILL 在 Windows 和 Mac 上用，不限 AI 平台：Claude 桌面版、Claude Code、Codex、WorkBuddy、豆包电脑版、MiniMax Code（MiniMax 桌面版）、千问办公、DeepSeek Harness 都能装这种 SKILL.md 格式的技能、都能加 MCP（给 AI 接工具的插件标准）。
+SKILL 目录就是这个 SKILL.md 所在的文件夹，下面的命令都在这里执行。这个 SKILL 在 Windows、Mac、Linux 上用，不限 AI 平台：Claude 桌面版、Claude Code、Codex、WorkBuddy、豆包电脑版、MiniMax Code（MiniMax 桌面版）、千问办公、DeepSeek Harness 都能装这种 SKILL.md 格式的技能、都能加 MCP（给 AI 接工具的插件标准）。
 
 不管用户要做哪一步，**每次先做「开工检查」**；第一次用（开工检查会提示）接着按 setup.md 做完「基础工作准备」和「建用户目录」再做别的。
 
@@ -56,7 +56,7 @@ SKILL.md 是入口，只放每次都要用的：原则、名词、开工检查�
 
 ## 开工检查（每次先做）
 
-1. **找 Python**：在 SKILL 目录依次试 `python --version`、`python3 --version`（Windows 还可以试 `py -3 --version`），打出 3.9 或更新版本的那个就是这台电脑的 Python 命令，下文的 `python` 都换成它（Mac 一般是 `python3`）。都没有或版本太老，按 setup.md「装软件」装。
+1. **找 Python**：在 SKILL 目录依次试 `python --version`、`python3 --version`（Windows 还可以试 `py -3 --version`），打出 3.9 或更新版本的那个就是这台电脑的 Python 命令，下文的 `python` 都换成它（Mac、Linux 一般是 `python3`）。都没有或版本太老，按 setup.md「装软件」装。
 2. **跑开工检查脚本** `python scripts/start_check.py`（不用输入东西、不花钱）。它查系统、Python、联网、Python 库（缺了自动装，装好自动重查一遍）、Node.js、Chrome、用户目录、回访提醒，最后一行是「都通过了」或「有几项要处理」。标「要处理」的按 setup.md「装软件」逐条处理。标「提醒」的有七种，各按下面做：
    - 「联网：……官方源连不上，国内镜像通，后面用镜像」：照 setup.md「装软件」的「联网连不上」用镜像。
    - 「联网：备选挖法用谷歌搜索……连不上」：只影响 google.md 的备选挖法，有 DataForSEO 账号就不用管；要挖竞品又没有账号的，告诉用户两种挖法这台电脑都走不通，等用户定。
@@ -71,7 +71,7 @@ SKILL.md 是入口，只放每次都要用的：原则、名词、开工检查�
 
 - 程序是 `scripts/main.py`，菜单启动：先读菜单号，再按菜单一行一行读输入。AI 不能跟程序来回对话，要把菜单号和后面每一行一次用管道喂进去。下文只写「菜单 3，第二行：……」，照下面换成命令：
   - **Windows（PowerShell）**：`$OutputEncoding = [Text.UTF8Encoding]::new($false); "3`n分析结果目录完整路径" | python scripts/main.py`。行之间用 `` `n `` 隔开，空着的行写成两个 `` `n `` 连在一起。前面那句让中文按 UTF-8 传给程序，不加的话中文路径会变成问号。
-  - **Mac（终端）**：`printf '%s\n' 3 "分析结果目录完整路径" | python3 scripts/main.py`。一行写成一个参数，空着的行写 `""`。Windows 上的 Git Bash 也这样写（Python 命令用「开工检查」第 1 条找到的）。
+  - **Mac、Linux（终端）**：`printf '%s\n' 3 "分析结果目录完整路径" | python3 scripts/main.py`。一行写成一个参数，空着的行写 `""`。Windows 上的 Git Bash 也这样写（Python 命令用「开工检查」第 1 条找到的）。
   - Windows 的命令提示符（cmd）不用，换 PowerShell。
 - 程序输出都是 UTF-8。Windows 上看到输出是乱码，在命令最前面加 `[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false);` 再跑。
 - 跑得久的（菜单 1、2 可能要几十分钟）：平台能后台跑命令就后台跑并盯日志；平台的命令有时长限制、跑到一半被停了，用菜单 4 接着查（只查还没查过的页面，不花钱）。
